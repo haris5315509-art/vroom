@@ -1,0 +1,816 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motorcycle TFT Cluster</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at center, #20252b 0%, #090b0e 55%, #020304 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, Helvetica, sans-serif;
+    color: white;
+    overflow: hidden;
+}
+
+/* MAIN CLUSTER */
+.cluster {
+    width: 1000px;
+    max-width: 95vw;
+    height: 560px;
+    max-height: 90vh;
+
+    background:
+        linear-gradient(145deg, #171b20, #07090b);
+    border: 5px solid #30353b;
+    border-radius: 42px;
+
+    box-shadow:
+        0 0 0 8px #08090a,
+        0 25px 70px rgba(0,0,0,.8),
+        inset 0 0 50px rgba(255,255,255,.03);
+
+    position: relative;
+    padding: 28px;
+    overflow: hidden;
+}
+
+/* SCREEN */
+.screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 28px;
+
+    background:
+        radial-gradient(circle at 50% 50%, #111820 0%, #070b10 65%);
+
+    border: 2px solid #272d33;
+    position: relative;
+    overflow: hidden;
+
+    box-shadow:
+        inset 0 0 70px rgba(0,0,0,.9);
+}
+
+/* subtle scan lines */
+.screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,.018) 0px,
+        rgba(255,255,255,.018) 1px,
+        transparent 2px,
+        transparent 5px
+    );
+}
+
+/* TOP BAR */
+.top {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 35px;
+}
+
+.brand {
+    font-size: 18px;
+    letter-spacing: 5px;
+    font-weight: bold;
+    opacity: .55;
+}
+
+.time {
+    font-size: 17px;
+    letter-spacing: 2px;
+    opacity: .7;
+}
+
+/* WARNING LIGHTS */
+.warning {
+    position: absolute;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    gap: 18px;
+}
+
+.light {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #222;
+    box-shadow: 0 0 4px #000;
+}
+
+.light.active {
+    background: #ff3030;
+    box-shadow: 0 0 15px #ff3030;
+}
+
+/* GAUGES */
+.gauges {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 70px;
+    height: 365px;
+}
+
+/* CIRCULAR GAUGE */
+.gauge {
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    position: relative;
+
+    background:
+        radial-gradient(circle, #11171c 0%, #090d11 63%, #050709 100%);
+
+    border: 2px solid #2c333a;
+
+    box-shadow:
+        inset 0 0 35px rgba(0,0,0,.9),
+        0 0 25px rgba(0,0,0,.5);
+}
+
+.gauge svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.arc-bg {
+    fill: none;
+    stroke: #242b31;
+    stroke-width: 13;
+    stroke-linecap: round;
+}
+
+.arc {
+    fill: none;
+    stroke: #6ee7ff;
+    stroke-width: 13;
+    stroke-linecap: round;
+
+    stroke-dasharray: 760;
+    stroke-dashoffset: 760;
+
+    transform: rotate(-130deg);
+    transform-origin: 50% 50%;
+
+    transition: stroke-dashoffset .08s linear;
+    filter: drop-shadow(0 0 7px rgba(110,231,255,.7));
+}
+
+/* RPM ARC */
+.rpmArc {
+    stroke: #ff5d5d;
+    filter: drop-shadow(0 0 7px rgba(255,60,60,.7));
+}
+
+/* GAUGE TEXT */
+.gauge-title {
+    position: absolute;
+    top: 58px;
+    width: 100%;
+    text-align: center;
+
+    font-size: 12px;
+    letter-spacing: 4px;
+    opacity: .55;
+}
+
+.speed {
+    position: absolute;
+    top: 103px;
+    width: 100%;
+    text-align: center;
+
+    font-size: 76px;
+    font-weight: 700;
+    letter-spacing: -4px;
+}
+
+.unit {
+    position: absolute;
+    top: 190px;
+    width: 100%;
+    text-align: center;
+
+    font-size: 13px;
+    letter-spacing: 3px;
+    opacity: .55;
+}
+
+.tick {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+}
+
+/* RPM */
+.rpm-number {
+    font-size: 45px;
+}
+
+/* CENTER INFO */
+.center-info {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
+    text-align: center;
+    width: 160px;
+}
+
+.gear-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    opacity: .45;
+}
+
+.gear {
+    font-size: 65px;
+    font-weight: bold;
+    line-height: 1;
+    margin-top: 5px;
+
+    text-shadow: 0 0 18px rgba(255,255,255,.15);
+}
+
+.mode {
+    margin-top: 8px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    opacity: .4;
+}
+
+/* BOTTOM INFO */
+.bottom {
+    position: absolute;
+    bottom: 24px;
+    left: 35px;
+    right: 35px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-box {
+    min-width: 150px;
+}
+
+.label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    opacity: .4;
+}
+
+.value {
+    margin-top: 4px;
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+/* FUEL */
+.fuel-container {
+    width: 170px;
+}
+
+.fuel-bar {
+    width: 100%;
+    height: 7px;
+    background: #20262c;
+    border-radius: 10px;
+    margin-top: 7px;
+    overflow: hidden;
+}
+
+.fuel-fill {
+    height: 100%;
+    width: 76%;
+    background: #77e3ff;
+    box-shadow: 0 0 10px rgba(119,227,255,.7);
+    transition: width .3s;
+}
+
+/* INDICATORS */
+.indicators {
+    position: absolute;
+    top: 27px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    gap: 100px;
+}
+
+.arrow {
+    font-size: 28px;
+    opacity: .15;
+    transition: .15s;
+}
+
+.arrow.active {
+    opacity: 1;
+    text-shadow: 0 0 15px currentColor;
+}
+
+/* TEMPERATURE */
+.temp {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.temp-bar {
+    width: 90px;
+    height: 5px;
+    background: #252b31;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.temp-fill {
+    height: 100%;
+    width: 48%;
+    background: #ff6464;
+    box-shadow: 0 0 8px rgba(255,80,80,.7);
+}
+
+/* STARTUP */
+.startup {
+    position: absolute;
+    inset: 0;
+    background: #050607;
+    z-index: 20;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    flex-direction: column;
+
+    animation: startup 3s forwards;
+}
+
+.startup-title {
+    font-size: 38px;
+    letter-spacing: 10px;
+    font-weight: bold;
+}
+
+.startup-sub {
+    margin-top: 15px;
+    letter-spacing: 5px;
+    font-size: 11px;
+    opacity: .45;
+}
+
+.loader {
+    width: 250px;
+    height: 2px;
+    background: #222;
+    margin-top: 30px;
+    overflow: hidden;
+}
+
+.loader::after {
+    content: "";
+    display: block;
+    width: 0%;
+    height: 100%;
+    background: white;
+    animation: load 2.2s ease forwards;
+}
+
+@keyframes load {
+    to { width: 100%; }
+}
+
+@keyframes startup {
+    0%, 85% { opacity: 1; }
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* RESPONSIVE */
+@media(max-width: 750px) {
+    .cluster {
+        height: 500px;
+    }
+
+    .gauges {
+        gap: 15px;
+    }
+
+    .gauge {
+        width: 230px;
+        height: 230px;
+    }
+
+    .speed {
+        font-size: 55px;
+    }
+
+    .center-info {
+        width: 120px;
+    }
+
+    .gear {
+        font-size: 45px;
+    }
+
+    .bottom {
+        font-size: 80%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="cluster">
+
+    <div class="screen">
+
+        <!-- STARTUP -->
+        <div class="startup">
+            <div class="startup-title">APEX</div>
+            <div class="startup-sub">MOTORCYCLE SYSTEM</div>
+            <div class="loader"></div>
+        </div>
+
+        <!-- TOP -->
+        <div class="top">
+            <div class="brand">APEX • TFT</div>
+            <div class="time" id="clock">18:30</div>
+        </div>
+
+        <!-- INDICATORS -->
+        <div class="indicators">
+            <div class="arrow" id="leftArrow">◀</div>
+            <div class="arrow" id="rightArrow">▶</div>
+        </div>
+
+        <!-- WARNING LIGHTS -->
+        <div class="warning">
+            <div class="light" id="engineLight"></div>
+            <div class="light" id="absLight"></div>
+            <div class="light" id="oilLight"></div>
+        </div>
+
+        <!-- GAUGES -->
+        <div class="gauges">
+
+            <!-- SPEEDOMETER -->
+            <div class="gauge">
+
+                <svg viewBox="0 0 300 300">
+                    <circle
+                        class="arc-bg"
+                        cx="150"
+                        cy="150"
+                        r="120"
+                        stroke-dasharray="760"
+                        stroke-dashoffset="0"
+                        transform="rotate(-130 150 150)"
+                    />
+
+                    <circle
+                        class="arc"
+                        id="speedArc"
+                        cx="150"
+                        cy="150"
+                        r="120"
+                    />
+                </svg>
+
+                <div class="gauge-title">SPEED</div>
+
+                <div class="speed" id="speed">0</div>
+
+                <div class="unit">KM/H</div>
+
+            </div>
+
+            <!-- RPM -->
+            <div class="gauge">
+
+                <svg viewBox="0 0 300 300">
+                    <circle
+                        class="arc-bg"
+                        cx="150"
+                        cy="150"
+                        r="120"
+                        transform="rotate(-130 150 150)"
+                    />
+
+                    <circle
+                        class="arc rpmArc"
+                        id="rpmArc"
+                        cx="150"
+                        cy="150"
+                        r="120"
+                    />
+                </svg>
+
+                <div class="gauge-title">ENGINE RPM</div>
+
+                <div class="speed rpm-number" id="rpm">1200</div>
+
+                <div class="unit">RPM × 1000</div>
+
+            </div>
+
+        </div>
+
+        <!-- CENTER GEAR -->
+        <div class="center-info">
+            <div class="gear-label">GEAR</div>
+            <div class="gear" id="gear">N</div>
+            <div class="mode">RIDE MODE</div>
+        </div>
+
+        <!-- BOTTOM -->
+        <div class="bottom">
+
+            <div class="info-box">
+                <div class="label">ODO</div>
+                <div class="value" id="odo">012458 km</div>
+            </div>
+
+            <div class="info-box">
+                <div class="label">TRIP</div>
+                <div class="value" id="trip">24.8 km</div>
+            </div>
+
+            <div class="fuel-container">
+                <div class="label">FUEL <span id="fuelText">76%</span></div>
+                <div class="fuel-bar">
+                    <div class="fuel-fill" id="fuelFill"></div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="label">ENGINE TEMP</div>
+
+                <div class="temp">
+                    <div class="temp-bar">
+                        <div class="temp-fill" id="tempFill"></div>
+                    </div>
+
+                    <div class="value" id="temp">78°C</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+/* =========================
+   VARIABLES
+========================= */
+
+let speed = 0;
+let rpm = 1.2;
+let gear = 0;
+
+let fuel = 76;
+let temperature = 78;
+
+let left = false;
+let right = false;
+let highBeam = false;
+
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const speedDisplay = document.getElementById("speed");
+const rpmDisplay = document.getElementById("rpm");
+const gearDisplay = document.getElementById("gear");
+
+const speedArc = document.getElementById("speedArc");
+const rpmArc = document.getElementById("rpmArc");
+
+const fuelFill = document.getElementById("fuelFill");
+const fuelText = document.getElementById("fuelText");
+
+const tempFill = document.getElementById("tempFill");
+const tempDisplay = document.getElementById("temp");
+
+const leftArrow = document.getElementById("leftArrow");
+const rightArrow = document.getElementById("rightArrow");
+
+const engineLight = document.getElementById("engineLight");
+const absLight = document.getElementById("absLight");
+const oilLight = document.getElementById("oilLight");
+
+
+/* =========================
+   KEYBOARD CONTROLS
+========================= */
+
+document.addEventListener("keydown", e => {
+
+    const key = e.key.toLowerCase();
+
+    /* ACCELERATE */
+    if (key === "w" || e.key === "ArrowUp") {
+        speed += 2.5;
+    }
+
+    /* BRAKE */
+    if (key === "s" || e.key === "ArrowDown") {
+        speed -= 5;
+    }
+
+    /* GEARS */
+    if (["1","2","3","4","5","6"].includes(key)) {
+        gear = Number(key);
+    }
+
+    /* NEUTRAL */
+    if (key === "n") {
+        gear = 0;
+    }
+
+    /* INDICATORS */
+    if (key === "a") {
+        left = !left;
+    }
+
+    if (key === "d") {
+        right = !right;
+    }
+
+    /* HIGH BEAM */
+    if (key === "h") {
+        highBeam = !highBeam;
+    }
+
+    speed = Math.max(0, Math.min(180, speed));
+});
+
+
+/* =========================
+   INDICATOR BLINK
+========================= */
+
+setInterval(() => {
+
+    if (left) {
+        leftArrow.classList.toggle("active");
+    } else {
+        leftArrow.classList.remove("active");
+    }
+
+    if (right) {
+        rightArrow.classList.toggle("active");
+    } else {
+        rightArrow.classList.remove("active");
+    }
+
+}, 450);
+
+
+/* =========================
+   MAIN UPDATE
+========================= */
+
+function update() {
+
+    /* SPEED */
+    speedDisplay.textContent = Math.round(speed);
+
+    /* RPM BASED ON SPEED + GEAR */
+    let targetRPM;
+
+    if (gear === 0) {
+        targetRPM = 1.2 + speed / 100;
+    } else {
+        targetRPM = 1.3 + (speed / (gear * 18));
+    }
+
+    targetRPM = Math.min(10, targetRPM);
+
+    rpm += (targetRPM - rpm) * 0.12;
+
+    rpmDisplay.textContent = rpm.toFixed(1);
+
+    /* GEAR */
+    gearDisplay.textContent = gear === 0 ? "N" : gear;
+
+    /* SPEED ARC */
+    let speedPercent = speed / 180;
+
+    let speedOffset = 760 - (760 * speedPercent);
+
+    speedArc.style.strokeDashoffset = speedOffset;
+
+    /* RPM ARC */
+    let rpmPercent = rpm / 10;
+
+    let rpmOffset = 760 - (760 * rpmPercent);
+
+    rpmArc.style.strokeDashoffset = rpmOffset;
+
+
+    /* FUEL */
+    if (speed > 0) {
+        fuel -= 0.0015;
+    }
+
+    fuel = Math.max(0, fuel);
+
+    fuelFill.style.width = fuel + "%";
+    fuelText.textContent = Math.round(fuel) + "%";
+
+
+    /* TEMPERATURE */
+    temperature += ((72 + speed * .07) - temperature) * .01;
+
+    tempDisplay.textContent =
+        Math.round(temperature) + "°C";
+
+    tempFill.style.width =
+        Math.min(100, temperature / 120 * 100) + "%";
+
+
+    /* WARNING LIGHTS */
+
+    engineLight.classList.toggle(
+        "active",
+        rpm > 9
+    );
+
+    absLight.classList.toggle(
+        "active",
+        speed > 150
+    );
+
+    oilLight.classList.toggle(
+        "active",
+        fuel < 10
+    );
+
+
+    requestAnimationFrame(update);
+}
+
+update();
+
+
+/* =========================
+   CLOCK
+========================= */
+
+function updateClock() {
+
+    const now = new Date();
+
+    let h = String(now.getHours()).padStart(2,"0");
+    let m = String(now.getMinutes()).padStart(2,"0");
+
+    document.getElementById("clock").textContent =
+        h + ":" + m;
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+</script>
+
+</body>
+</html>
+```
